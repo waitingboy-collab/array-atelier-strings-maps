@@ -8,23 +8,62 @@ const initialShop = {
   ]
 };
 const storageKey = "array-atelier-shop-v1";
-function loadShop() {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return structuredClone(initialShop);
-    const shop = JSON.parse(saved);
-    if (!Array.isArray(shop.products) || !shop.prices || !Array.isArray(shop.locations)) throw new Error("Saved sales data has an invalid shape.");
-    return shop;
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      localStorage.removeItem(storageKey);
-      return structuredClone(initialShop);
-    }
-    throw error;
+/* Saved data may come from older sessions or be hand-edited: coerce it into a valid shape
+   instead of trusting it, so one bad entry can't break every action on the page. */
+function normalizeShop(raw) {
+  const text = (value) => typeof value === "string" ? value.trim() : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+  const sameName = (a, b) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+  const products = [];
+  for (const entry of Array.isArray(raw?.products) ? raw.products : []) {
+    const name = text(entry);
+    if (name && !products.some((existing) => sameName(existing, name))) products.push(name);
   }
+  const prices = {};
+  for (const [key, value] of Object.entries(raw?.prices && typeof raw.prices === "object" ? raw.prices : {})) {
+    const name = key.trim();
+    const price = Number(value);
+    if (products.includes(name) && value !== null && value !== "" && Number.isFinite(price) && price >= 0) prices[name] = price;
+  }
+  const locations = [];
+  for (const entry of Array.isArray(raw?.locations) ? raw.locations : []) {
+    const name = text(entry?.name);
+    if (!name || locations.some((existing) => sameName(existing.name, name))) continue;
+    const lat = Number(entry.lat);
+    const lng = Number(entry.lng);
+    const sales = (Array.isArray(entry.sales) ? entry.sales : [])
+      .map((sale) => [text(Array.isArray(sale) ? sale[0] : ""), Number(Array.isArray(sale) ? sale[1] : NaN)])
+      .filter(([product, quantity]) => products.includes(product) && Number.isInteger(quantity) && quantity > 0);
+    locations.push({ name, lat: Number.isFinite(lat) && Math.abs(lat) <= 90 ? lat : 0, lng: Number.isFinite(lng) && Math.abs(lng) <= 180 ? lng : 0, sales });
+  }
+  return { products, prices, locations };
+}
+function loadShop() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(storageKey);
+  } catch {
+    return structuredClone(initialShop);
+  }
+  if (!saved) return structuredClone(initialShop);
+  let parsed;
+  try {
+    parsed = JSON.parse(saved);
+  } catch {
+    parsed = null;
+  }
+  if (!parsed || typeof parsed !== "object") return structuredClone(initialShop);
+  const shop = normalizeShop(parsed);
+  const cleaned = JSON.stringify(shop);
+  if (cleaned !== saved) {
+    try { localStorage.setItem(storageKey, cleaned); } catch { /* keep working in memory */ }
+  }
+  return shop;
 }
 
 const $ = (selector, root = document) => root.querySelector(selector);
+// Never fail silently: surface unexpected errors in the status banner.
+addEventListener("error", (event) => notify(`Something went wrong: ${event.message}. Reload the page, or use “Reset data” at the bottom if it keeps happening.`));
+addEventListener("unhandledrejection", (event) => notify(`Something went wrong: ${event.reason?.message ?? event.reason}.`));
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 let shop = loadShop();
 let selectedLocation = shop.locations[0]?.name ?? null;
@@ -48,10 +87,17 @@ function saveShop() {
 }
 function notify(message) {
   const notice = $("#tracker-notice");
+  if (!notice) return;
   notice.textContent = message;
   clearTimeout(notify.timeout);
-  notify.timeout = setTimeout(() => { notice.textContent = ""; }, 4000);
+  notify.timeout = setTimeout(() => { notice.textContent = ""; }, 6000);
 }
+// Show a validation message on the field itself (stays until the user edits it).
+function fieldError(input, message) {
+  input.setCustomValidity(message);
+  input.reportValidity();
+}
+for (const id of ["#product-name", "#location-name"]) $(id).addEventListener("input", (event) => event.target.setCustomValidity(""));
 function productPrice(product) {
   return Object.prototype.hasOwnProperty.call(shop.prices, product) ? Number(shop.prices[product]) : null;
 }
@@ -199,8 +245,9 @@ $("#product-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const input = $("#product-name");
   const product = input.value.trim();
-  if (!product) return;
-  if (shop.products.some((name) => name.toLocaleLowerCase() === product.toLocaleLowerCase())) return notify("That product already exists.");
+  if (!product) return fieldError(input, "Enter a product name.");
+  const existing = shop.products.find((name) => name.toLocaleLowerCase() === product.toLocaleLowerCase());
+  if (existing) return fieldError(input, `“${existing}” is already in your catalog.`);
   shop.products.push(product);
   input.value = "";
   saveShop();
@@ -317,9 +364,11 @@ function renderLocations() {
 }
 $("#location-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = $("#location-name").value.trim();
-  if (!name) return;
-  if (shop.locations.some((location) => location.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return notify("That location already exists.");
+  const nameInput = $("#location-name");
+  const name = nameInput.value.trim();
+  if (!name) return fieldError(nameInput, "Enter a location name.");
+  const existing = shop.locations.find((location) => location.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (existing) return fieldError(nameInput, `“${existing.name}” is already one of your locations.`);
   shop.locations.push({ name, lat: Number($("#location-lat").value), lng: Number($("#location-lng").value), sales: [] });
   selectedLocation = name;
   event.currentTarget.reset();
@@ -515,5 +564,14 @@ function renderAll() {
   $("#headline-revenue").textContent = money(total);
   $("#headline-meta").textContent = `across ${plural(shop.locations.length, "location")}`;
 }
+$("#reset-data").addEventListener("click", async () => {
+  const ok = await askDialog({ title: "Reset all data?", message: "This replaces your products, prices, locations and sales with the original demo data. It can't be undone.", confirmLabel: "Reset data", danger: true });
+  if (!ok) return;
+  shop = structuredClone(initialShop);
+  selectedLocation = shop.locations[0]?.name ?? null;
+  saleEditIndex = null;
+  saveShop();
+  notify("Data reset to the demo set.");
+});
 setTab("products");
 renderAll();
