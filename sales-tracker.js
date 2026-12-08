@@ -8,6 +8,11 @@ const initialShop = {
   ]
 };
 const storageKey = "array-atelier-shop-v1";
+// Product names are user text and may be "__proto__": a plain `obj[name] = value` would change
+// the object's prototype instead of storing a price, so always define an own property.
+function setOwn(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+}
 /* Saved data may come from older sessions or be hand-edited: coerce it into a valid shape
    instead of trusting it, so one bad entry can't break every action on the page. */
 function normalizeShop(raw) {
@@ -22,7 +27,7 @@ function normalizeShop(raw) {
   for (const [key, value] of Object.entries(raw?.prices && typeof raw.prices === "object" ? raw.prices : {})) {
     const name = key.trim();
     const price = Number(value);
-    if (products.includes(name) && value !== null && value !== "" && Number.isFinite(price) && price >= 0) prices[name] = price;
+    if (products.includes(name) && value !== null && value !== "" && Number.isFinite(price) && price >= 0) setOwn(prices, name, price);
   }
   const locations = [];
   for (const entry of Array.isArray(raw?.locations) ? raw.locations : []) {
@@ -159,6 +164,9 @@ function askDialog({ title, message = "", fields = [], confirmLabel = "Save", da
     }, { once: true });
   });
 }
+// Cancel is a plain button so that Enter in a field submits with Save (the form's only
+// submit button) instead of the first submit button in tree order.
+$("#dialog-cancel").addEventListener("click", () => dialog.close("cancel"));
 // Light-dismiss fallback where <dialog closedby> is unsupported (Safari).
 if (!("closedBy" in HTMLDialogElement.prototype)) {
   const outside = (event) => {
@@ -227,7 +235,7 @@ function renderProducts() {
     if (shop.products.some((name) => name !== oldName && name.toLocaleLowerCase() === nextName.toLocaleLowerCase())) return notify("A product with that name already exists.");
     shop.products = shop.products.map((name) => name === oldName ? nextName : name);
     if (Object.prototype.hasOwnProperty.call(shop.prices, oldName)) {
-      shop.prices[nextName] = shop.prices[oldName];
+      setOwn(shop.prices, nextName, shop.prices[oldName]);
       delete shop.prices[oldName];
     }
     shop.locations.forEach((location) => location.sales.forEach((sale) => { if (sale[0] === oldName) sale[0] = nextName; }));
@@ -278,7 +286,7 @@ $("#price-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const product = $("#price-product").value;
   if (!product) return notify("Add a product before setting its price.");
-  shop.prices[product] = Number($("#price-value").value);
+  setOwn(shop.prices, product, Number($("#price-value").value));
   $("#price-value").value = "";
   saveShop();
 });
