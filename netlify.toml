@@ -1,0 +1,5 @@
+# Static site: no build step. This overrides the build command set in the
+# Netlify dashboard (an unrelated `expo export -p web`), which fails here.
+[build]
+  command = "echo 'Static site - no build step'"
+  publish = "."
