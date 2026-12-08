@@ -67,7 +67,9 @@ addEventListener("unhandledrejection", (event) => notify(`Something went wrong: 
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 let shop = loadShop();
 let selectedLocation = shop.locations[0]?.name ?? null;
-let saleEditIndex = null;
+// The sale being edited, tracked by identity (not position) so it can never point at
+// another location's list or at a different sale after the list changes.
+let saleEdit = null; // { location, sale } | null
 let sortKey = "location";
 let sortDirection = 1;
 const money = (value) => Number(value || 0).toFixed(2);
@@ -293,10 +295,11 @@ function renderLocations() {
     button.className = "location-option";
     if (selectedLocation === location.name) button.setAttribute("aria-current", "true");
     button.innerHTML = `<strong>${safe(location.name)}</strong><span>${location.lat.toFixed(3)}, ${location.lng.toFixed(3)}</span>`;
-    button.addEventListener("click", () => { selectedLocation = location.name; saleEditIndex = null; renderLocations(); });
+    button.addEventListener("click", () => { selectedLocation = location.name; saleEdit = null; renderLocations(); });
     list.append(button);
   });
   const location = shop.locations.find((entry) => entry.name === selectedLocation);
+  if (saleEdit && (saleEdit.location !== location || !location.sales.includes(saleEdit.sale))) saleEdit = null;
   const head = $("#location-detail-head");
   const form = $("#sale-form");
   const salesBody = $("#location-sales-body");
@@ -340,7 +343,7 @@ function renderLocations() {
   shop.products.forEach((product) => productSelect.add(new Option(product, product)));
   if (shop.products.includes(oldProduct)) productSelect.value = oldProduct;
   form.classList.toggle("hidden", shop.products.length === 0);
-  form.querySelector("button[type=submit]").textContent = saleEditIndex === null ? "Add sale" : "Save sale";
+  form.querySelector("button[type=submit]").textContent = saleEdit ? "Save sale" : "Add sale";
   location.sales.forEach(([product, quantity], index) => {
     const tr = document.createElement("tr");
     const price = productPrice(product);
@@ -349,8 +352,9 @@ function renderLocations() {
   });
   if (!location.sales.length) salesBody.innerHTML = '<tr><td colspan="5" class="empty-state">No sales recorded here yet.</td></tr>';
   salesBody.querySelectorAll("[data-edit-sale]").forEach((button) => button.addEventListener("click", () => {
-    saleEditIndex = Number(button.dataset.editSale);
-    const [product, quantity] = location.sales[saleEditIndex];
+    const sale = location.sales[Number(button.dataset.editSale)];
+    saleEdit = { location, sale };
+    const [product, quantity] = sale;
     productSelect.value = product;
     $("#sale-quantity").value = quantity;
     form.querySelector("button[type=submit]").textContent = "Save sale";
@@ -358,7 +362,7 @@ function renderLocations() {
   }));
   salesBody.querySelectorAll("[data-delete-sale]").forEach((button) => button.addEventListener("click", () => {
     location.sales.splice(Number(button.dataset.deleteSale), 1);
-    saleEditIndex = null;
+    saleEdit = null;
     saveShop();
   }));
 }
@@ -380,9 +384,10 @@ $("#sale-form").addEventListener("submit", (event) => {
   const product = $("#sale-product").value;
   const quantity = Number($("#sale-quantity").value);
   if (!location || !product || !Number.isInteger(quantity) || quantity < 1) return notify("Choose a product and enter a whole-number quantity.");
-  if (saleEditIndex === null) location.sales.push([product, quantity]);
-  else location.sales[saleEditIndex] = [product, quantity];
-  saleEditIndex = null;
+  const editIndex = saleEdit?.location === location ? location.sales.indexOf(saleEdit.sale) : -1;
+  if (editIndex === -1) location.sales.push([product, quantity]);
+  else location.sales[editIndex] = [product, quantity];
+  saleEdit = null;
   event.currentTarget.reset();
   saveShop();
 });
@@ -402,7 +407,7 @@ function renderSales() {
     sale.product.toLocaleLowerCase().includes(filters.product) &&
     sale.location.toLocaleLowerCase().includes(filters.location) &&
     (!filters.quantity || String(sale.quantity).includes(filters.quantity)) &&
-    (!filters.price || String(sale.price ?? "").includes(filters.price))
+    (!filters.price || (sale.price !== null && (money(sale.price).includes(filters.price) || String(sale.price).includes(filters.price))))
   ).sort(compareSales);
   const body = $("#sales-body");
   body.replaceChildren(...filtered.map((sale) => {
@@ -569,7 +574,7 @@ $("#reset-data").addEventListener("click", async () => {
   if (!ok) return;
   shop = structuredClone(initialShop);
   selectedLocation = shop.locations[0]?.name ?? null;
-  saleEditIndex = null;
+  saleEdit = null;
   saveShop();
   notify("Data reset to the demo set.");
 });
