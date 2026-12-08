@@ -122,10 +122,10 @@
           <div class="panel-inner">
             <div class="panel-title"><h2>All sales</h2><span class="pill" id="sales-count"></span></div>
             <div class="filter-grid card">
-              <label class="field"><span>Product</span><input type="search" data-filter="product" placeholder="Any product"></label>
-              <label class="field"><span>Location</span><input type="search" data-filter="location" placeholder="Any location"></label>
-              <label class="field"><span>Quantity</span><input data-filter="quantity" type="number" inputmode="numeric" placeholder="Any"></label>
-              <label class="field"><span>Unit price</span><input data-filter="price" type="number" inputmode="decimal" step="0.01" placeholder="Any"></label>
+              <label class="field"><span>Product</span><input type="search" id="filter-product" name="filter-product" data-filter="product" placeholder="Any product"></label>
+              <label class="field"><span>Location</span><input type="search" id="filter-location" name="filter-location" data-filter="location" placeholder="Any location"></label>
+              <label class="field"><span>Quantity</span><input id="filter-quantity" name="filter-quantity" data-filter="quantity" type="number" inputmode="numeric" placeholder="Any"></label>
+              <label class="field"><span>Unit price</span><input id="filter-price" name="filter-price" data-filter="price" type="number" inputmode="decimal" step="0.01" placeholder="Any"></label>
               <button class="button button-secondary" id="clear-filters" type="button">Clear</button>
             </div>
             <div class="table-region" role="region" aria-labelledby="sales-caption" tabindex="0">
