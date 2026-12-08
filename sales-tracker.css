@@ -162,3 +162,7 @@
 }
 
 .footer-actions { display: inline-flex; align-items: center; gap: .75rem; }
+
+/* Netlify injects a fixed "Powered by Netlify" badge (~200×64px, bottom-right) on the live site.
+   Leave room below the footer so its controls (e.g. Reset data) can scroll clear of it. */
+body { padding-block-end: 5.5rem; }
