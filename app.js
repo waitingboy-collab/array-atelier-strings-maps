@@ -11,10 +11,11 @@ function countWordOccurrences(text) {
 
 function renderWordCounts() {
   const entries = countWordOccurrences(wordInput.value);
-  wordTotal.textContent = `${entries.reduce((total, [, count]) => total + count, 0)} WORDS`;
+  const total = entries.reduce((sum, [, count]) => sum + count, 0);
+  wordTotal.textContent = `${total} ${total === 1 ? "word" : "words"} · ${entries.length} unique`;
   wordOutput.replaceChildren();
   if (!entries.length) {
-    wordOutput.innerHTML = '<div class="empty-output">Add some text to see the frequency map.</div>';
+    wordOutput.innerHTML = '<p class="empty-output">Add some text to see the frequency map.</p>';
     return;
   }
   const maxCount = entries[0][1];
@@ -63,7 +64,7 @@ function renderSortedProducts() {
     }
     productOutput.append(list);
   } else productOutput.textContent = result || "Enter some products to sort.";
-  document.querySelector("#product-result-label").textContent = html ? "HTML PREVIEW" : "SORTED OUTPUT";
+  document.querySelector("#product-result-label").textContent = html ? "HTML preview" : "Sorted output";
 }
 document.querySelector("#sort-products").addEventListener("click", renderSortedProducts);
 document.querySelector("#html-format").addEventListener("change", renderSortedProducts);
@@ -119,15 +120,17 @@ document.querySelector("#run-commands").addEventListener("click", () => {
     const lines = commandsInput.value.split(/\r?\n/u);
     const result = processArrayCommands(lines);
     arrayOutput.replaceChildren(...result.map((number) => {
-      const item = document.createElement("span");
+      const item = document.createElement("li");
       item.textContent = number;
       return item;
     }));
-    log.textContent = `${Math.max(0, lines.filter((line) => line.trim()).length - 1)} operations applied`;
-    log.style.color = "";
+    const applied = Math.max(0, lines.filter((line) => line.trim()).length - 1);
+    log.textContent = `${applied} ${applied === 1 ? "operation" : "operations"} applied`;
+    log.classList.remove("is-error");
+    document.querySelector("#array-length").textContent = `${result.length} ${result.length === 1 ? "item" : "items"}`;
   } catch (error) {
     log.textContent = error.message;
-    log.style.color = "#ff9c91";
+    log.classList.add("is-error");
   }
 });
 
@@ -148,22 +151,28 @@ function renderContacts() {
   for (const contact of visible) {
     const tr = document.createElement("tr");
     const name = document.createElement("td");
-    name.className = "contact-name-cell";
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "contact-name-cell";
+    name.append(nameWrap);
     const avatar = document.createElement("span");
     avatar.className = "contact-avatar";
     avatar.textContent = contact.name.trim().split(/\s+/u).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-    name.append(avatar, document.createTextNode(contact.name));
+    nameWrap.append(avatar, document.createTextNode(contact.name));
     tr.append(name, cell(contact.phone), cell(contact.email), cell(contact.comments));
     const actions = document.createElement("td");
     const actionWrap = document.createElement("div");
     actionWrap.className = "row-actions";
     const edit = document.createElement("button");
     edit.type = "button";
+    edit.className = "button button-ghost";
     edit.textContent = "Edit";
+    edit.setAttribute("aria-label", `Edit ${contact.name}`);
     edit.addEventListener("click", () => editContact(contact.id));
     const remove = document.createElement("button");
     remove.type = "button";
+    remove.className = "button button-ghost is-danger";
     remove.textContent = "Delete";
+    remove.setAttribute("aria-label", `Delete ${contact.name}`);
     remove.addEventListener("click", () => {
       contacts = contacts.filter((entry) => entry.id !== contact.id);
       renderContacts();
@@ -189,14 +198,14 @@ function editContact(id) {
   document.querySelector("#contact-phone").value = contact.phone;
   document.querySelector("#contact-email").value = contact.email;
   document.querySelector("#contact-comments").value = contact.comments;
-  document.querySelector("#contact-submit").innerHTML = 'Save changes <span aria-hidden="true">↗</span>';
+  document.querySelector("#contact-submit").textContent = "Save changes";
   document.querySelector("#cancel-contact-edit").classList.remove("hidden");
   document.querySelector("#contact-name").focus();
 }
 function resetContactForm() {
   contactForm.reset();
   document.querySelector("#contact-id").value = "";
-  document.querySelector("#contact-submit").innerHTML = 'Add contact <span aria-hidden="true">+</span>';
+  document.querySelector("#contact-submit").textContent = "Add contact";
   document.querySelector("#cancel-contact-edit").classList.add("hidden");
 }
 contactForm.addEventListener("submit", (event) => {
@@ -216,28 +225,17 @@ contactForm.addEventListener("submit", (event) => {
 document.querySelector("#contact-search").addEventListener("input", renderContacts);
 document.querySelector("#sort-contacts").addEventListener("click", (event) => {
   contactsSorted = !contactsSorted;
-  event.currentTarget.innerHTML = `${contactsSorted ? "Name sorted A–Z" : "Sort by name"} <span aria-hidden="true">↕</span>`;
+  event.currentTarget.setAttribute("aria-pressed", String(contactsSorted));
+  event.currentTarget.textContent = contactsSorted ? "Sorted A–Z ✓" : "Sort A–Z";
   renderContacts();
 });
 document.querySelector("#cancel-contact-edit").addEventListener("click", resetContactForm);
 renderContacts();
 
-const tiltTargets = document.querySelectorAll(".tilt-card");
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  for (const target of tiltTargets) {
-    target.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return;
-      const rect = target.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      target.style.setProperty("--ry", `${(x - 0.5) * 2.4}deg`);
-      target.style.setProperty("--rx", `${(0.5 - y) * 2.4}deg`);
-      target.style.setProperty("--px", `${x * 100}%`);
-      target.style.setProperty("--py", `${y * 100}%`);
-    });
-    target.addEventListener("pointerleave", () => {
-      target.style.setProperty("--rx", "0deg");
-      target.style.setProperty("--ry", "0deg");
-    });
+// Native switch where supported (Safari); styled, role="switch" checkbox elsewhere
+if (!("switch" in HTMLInputElement.prototype)) {
+  for (const input of document.querySelectorAll("input[type=checkbox][switch]")) {
+    input.classList.add("switch-fallback");
+    input.setAttribute("role", "switch");
   }
 }
