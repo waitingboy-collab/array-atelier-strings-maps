@@ -3,63 +3,186 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d13">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f3ef">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1014">
+  <meta name="description" content="Track products, prices, locations and revenue in one view.">
   <title>Sales Tracker — Array Atelier</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="sales-tracker.css">
   <script src="sales-tracker.js" defer></script>
 </head>
 <body>
-  <div class="tracker-shell">
-    <header class="tracker-header">
-      <a class="brand" href="index.html"><span class="brand-mark">A<span>.</span></span><span>ARRAY <b>ATELIER</b></span></a>
-      <a class="back-link" href="index.html">← Exercise lab</a>
-    </header>
-    <main>
-      <section class="tracker-hero">
-        <div><p class="eyebrow"><span>LIVE WORKSPACE</span> / SALES OPERATIONS</p><h1>Sales <em>Tracker</em></h1><p>Products, locations, and revenue—one clear view of your shop.</p></div>
-        <div class="metric-card"><span>COMBINED REVENUE</span><strong id="headline-revenue">0.00</strong><small><i></i> Across all locations</small></div>
-      </section>
-      <nav class="tabs" role="tablist" aria-label="Sales tracker sections">
-        <button class="tab active" id="tab-products" role="tab" aria-selected="true" aria-controls="panel-products" data-tab="products">Product Editor</button>
-        <button class="tab" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel-prices" data-tab="prices">Price Editor</button>
-        <button class="tab" id="tab-locations" role="tab" aria-selected="false" aria-controls="panel-locations" data-tab="locations">Locations</button>
-        <button class="tab" id="tab-sales" role="tab" aria-selected="false" aria-controls="panel-sales" data-tab="sales">Sales</button>
-        <button class="tab" id="tab-reports" role="tab" aria-selected="false" aria-controls="panel-reports" data-tab="reports">Reports</button>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A.</span><span class="brand-name">Array Atelier</span></a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Exercise lab</a>
+        <a href="sales-tracker.html" aria-current="page">Sales tracker</a>
       </nav>
-      <div id="tracker-notice" class="notice hidden" role="status"></div>
-      <section class="tab-panel active" id="panel-products" role="tabpanel" aria-labelledby="tab-products" data-panel="products">
-        <div class="panel-title"><div><p class="eyebrow">CATALOG MANAGEMENT</p><h2>Products</h2></div><span class="count-pill" id="product-count"></span></div>
-        <form id="product-form" class="inline-form"><label>PRODUCT NAME<input id="product-name" required maxlength="80" placeholder="e.g. sourdough"></label><button class="button primary" type="submit">Add product <b>+</b></button></form>
-        <div class="table-wrap"><table class="tracker-table"><thead><tr><th>PRODUCT</th><th>UNIT PRICE</th><th>SALES ENTRIES</th><th></th></tr></thead><tbody id="products-body"></tbody></table></div>
-      </section>
-      <section class="tab-panel" id="panel-prices" role="tabpanel" aria-labelledby="tab-prices" data-panel="prices" hidden>
-        <div class="panel-title"><div><p class="eyebrow">CATALOG MANAGEMENT</p><h2>Price editor</h2></div><span class="count-pill">SHOP CURRENCY</span></div>
-        <p class="panel-note">New products start without a price. Set or update the unit price here.</p>
-        <form id="price-form" class="inline-form"><label>PRODUCT<select id="price-product" required></select></label><label>UNIT PRICE<input id="price-value" type="number" min="0" step="0.01" required placeholder="0.00"></label><button class="button primary" type="submit">Save price <b>↗</b></button></form>
-        <div class="table-wrap"><table class="tracker-table"><thead><tr><th>PRODUCT</th><th>UNIT PRICE</th><th>PRICE STATUS</th><th></th></tr></thead><tbody id="prices-body"></tbody></table></div>
-      </section>
-      <section class="tab-panel" id="panel-locations" role="tabpanel" aria-labelledby="tab-locations" data-panel="locations" hidden>
-        <div class="panel-title"><div><p class="eyebrow">FIELD OPERATIONS</p><h2>Locations & sales</h2></div><span class="count-pill" id="location-count"></span></div>
-        <form id="location-form" class="inline-form location-form"><label>LOCATION NAME<input id="location-name" required maxlength="80" placeholder="City or store name"></label><label>LATITUDE<input id="location-lat" type="number" step="any" min="-90" max="90" required placeholder="42.6977"></label><label>LONGITUDE<input id="location-lng" type="number" step="any" min="-180" max="180" required placeholder="23.3219"></label><button class="button primary" type="submit">Add location <b>+</b></button></form>
-        <div class="location-workspace">
-          <aside class="location-list"><div class="subheading">YOUR LOCATIONS</div><div id="location-items"></div></aside>
-          <div class="location-detail"><div id="location-detail-head" class="location-detail-head"><div class="empty-state">Choose a location to manage its sales.</div></div><form id="sale-form" class="sale-form hidden"><label>PRODUCT<select id="sale-product"></select></label><label>QUANTITY<input id="sale-quantity" type="number" min="1" step="1" required placeholder="1"></label><button class="button primary" type="submit">Add sale <b>+</b></button></form><div class="table-wrap"><table class="tracker-table"><thead><tr><th>PRODUCT</th><th>QUANTITY</th><th>UNIT PRICE</th><th>REVENUE</th><th></th></tr></thead><tbody id="location-sales-body"></tbody></table></div></div>
-        </div>
-      </section>
-      <section class="tab-panel" id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" data-panel="sales" hidden>
-        <div class="panel-title"><div><p class="eyebrow">TRANSACTION OVERVIEW</p><h2>All sales</h2></div><span class="count-pill" id="sales-count"></span></div>
-        <div class="filter-grid"><label>PRODUCT<input data-filter="product" placeholder="Filter product"></label><label>LOCATION<input data-filter="location" placeholder="Filter location"></label><label>QUANTITY<input data-filter="quantity" type="number" placeholder="Any"></label><label>UNIT PRICE<input data-filter="price" type="number" step="0.01" placeholder="Any"></label><button class="button secondary" id="clear-filters" type="button">Clear filters</button></div>
-        <div class="table-wrap"><table class="tracker-table sortable-table"><thead><tr><th><button data-sort="product">PRODUCT <span>↕</span></button></th><th><button data-sort="location">LOCATION <span>↕</span></button></th><th><button data-sort="quantity">QUANTITY <span>↕</span></button></th><th><button data-sort="price">UNIT PRICE <span>↕</span></button></th><th><button data-sort="revenue">REVENUE <span>↕</span></button></th></tr></thead><tbody id="sales-body"></tbody><tfoot id="sales-foot"></tfoot></table></div>
-      </section>
-      <section class="tab-panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" data-panel="reports" hidden>
-        <div class="panel-title"><div><p class="eyebrow">PERFORMANCE SUMMARY</p><h2>Revenue reports</h2></div><span class="count-pill">ALL LOCATIONS · SHOP CURRENCY</span></div>
-        <div id="reports-content"></div>
-      </section>
-    </main>
-    <footer class="tracker-footer"><span>ARRAY ATELIER <b>·</b> SALES OPERATIONS</span><span>CHANGES SAVE AUTOMATICALLY ON THIS DEVICE</span></footer>
-  </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="tracker-hero" aria-labelledby="tracker-title">
+      <div>
+        <p class="eyebrow"><b>Workspace</b> · Sales operations</p>
+        <h1 id="tracker-title">Sales tracker</h1>
+        <p class="tracker-lede">Products, prices, locations and revenue — one clear view of your shop.</p>
+      </div>
+      <div class="hero-figure">
+        <span class="hero-figure-label">Combined revenue</span>
+        <strong id="headline-revenue">0.00</strong>
+        <span class="hero-figure-meta" id="headline-meta">across all locations</span>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Sales tracker sections">
+        <button type="button" class="tab" role="tab" id="tab-products" data-tab="products" aria-selected="true" focusgroupstart>Products</button>
+        <button type="button" class="tab" role="tab" id="tab-prices" data-tab="prices" aria-selected="false">Prices</button>
+        <button type="button" class="tab" role="tab" id="tab-locations" data-tab="locations" aria-selected="false">Locations</button>
+        <button type="button" class="tab" role="tab" id="tab-sales" data-tab="sales" aria-selected="false">All sales</button>
+        <button type="button" class="tab" role="tab" id="tab-reports" data-tab="reports" aria-selected="false">Reports</button>
+      </div>
+
+      <div id="tracker-notice" class="notice" role="status"></div>
+
+      <div class="panels">
+        <section class="tab-panel" role="tabpanel" id="panel-products" aria-labelledby="tab-products" data-panel="products">
+          <div class="panel-inner">
+            <div class="panel-title"><h2>Products</h2><span class="pill" id="product-count"></span></div>
+            <form id="product-form" class="inline-form card">
+              <label class="field"><span>Product name</span><input id="product-name" required maxlength="80" placeholder="e.g. sourdough" autocomplete="off"></label>
+              <button class="button button-primary" type="submit">Add product</button>
+            </form>
+            <div class="table-region" role="region" aria-labelledby="products-caption" tabindex="0">
+              <table class="data-table">
+                <caption id="products-caption" class="sr-only">Products</caption>
+                <thead><tr><th scope="col">Product</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Sales entries</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="products-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" role="tabpanel" id="panel-prices" aria-labelledby="tab-prices" data-panel="prices" hidden>
+          <div class="panel-inner">
+            <div class="panel-title"><h2>Prices</h2><span class="pill">Shop currency</span></div>
+            <p class="panel-note">New products start without a price. Set or update the unit price here.</p>
+            <form id="price-form" class="inline-form card">
+              <label class="field"><span>Product</span><select id="price-product" required></select></label>
+              <label class="field"><span>Unit price</span><input id="price-value" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="0.00"></label>
+              <button class="button button-primary" type="submit">Save price</button>
+            </form>
+            <div class="table-region" role="region" aria-labelledby="prices-caption" tabindex="0">
+              <table class="data-table">
+                <caption id="prices-caption" class="sr-only">Prices</caption>
+                <thead><tr><th scope="col">Product</th><th scope="col" class="num">Unit price</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="prices-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" role="tabpanel" id="panel-locations" aria-labelledby="tab-locations" data-panel="locations" hidden>
+          <div class="panel-inner">
+            <div class="panel-title"><h2>Locations &amp; sales</h2><span class="pill" id="location-count"></span></div>
+            <form id="location-form" class="inline-form card">
+              <label class="field grow"><span>Location name</span><input id="location-name" required maxlength="80" placeholder="City or store name" autocomplete="off"></label>
+              <label class="field"><span>Latitude</span><input id="location-lat" type="number" inputmode="decimal" step="any" min="-90" max="90" required placeholder="42.6977"></label>
+              <label class="field"><span>Longitude</span><input id="location-lng" type="number" inputmode="decimal" step="any" min="-180" max="180" required placeholder="23.3219"></label>
+              <button class="button button-primary" type="submit">Add location</button>
+            </form>
+            <div class="location-workspace">
+              <nav class="location-list card" aria-label="Locations">
+                <h3 class="subheading">Your locations</h3>
+                <div id="location-items" class="location-items"></div>
+              </nav>
+              <div class="location-detail card">
+                <div id="location-detail-head" class="location-detail-head"></div>
+                <form id="sale-form" class="sale-form hidden">
+                  <label class="field grow"><span>Product</span><select id="sale-product"></select></label>
+                  <label class="field"><span>Quantity</span><input id="sale-quantity" type="number" inputmode="numeric" min="1" step="1" required placeholder="1"></label>
+                  <button class="button button-primary" type="submit">Add sale</button>
+                </form>
+                <div class="table-region flush" role="region" aria-labelledby="location-sales-caption" tabindex="0">
+                  <table class="data-table">
+                    <caption id="location-sales-caption" class="sr-only">Sales at selected location</caption>
+                    <thead><tr><th scope="col">Product</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Revenue</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody id="location-sales-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" role="tabpanel" id="panel-sales" aria-labelledby="tab-sales" data-panel="sales" hidden>
+          <div class="panel-inner">
+            <div class="panel-title"><h2>All sales</h2><span class="pill" id="sales-count"></span></div>
+            <div class="filter-grid card">
+              <label class="field"><span>Product</span><input type="search" data-filter="product" placeholder="Any product"></label>
+              <label class="field"><span>Location</span><input type="search" data-filter="location" placeholder="Any location"></label>
+              <label class="field"><span>Quantity</span><input data-filter="quantity" type="number" inputmode="numeric" placeholder="Any"></label>
+              <label class="field"><span>Unit price</span><input data-filter="price" type="number" inputmode="decimal" step="0.01" placeholder="Any"></label>
+              <button class="button button-secondary" id="clear-filters" type="button">Clear</button>
+            </div>
+            <div class="table-region" role="region" aria-labelledby="sales-caption" tabindex="0">
+              <table class="data-table sortable" id="sales-table">
+                <caption id="sales-caption" class="sr-only">All sales</caption>
+                <thead><tr>
+                  <th scope="col"><button type="button" commandfor="sales-table" command="--sort" data-sort="product" aria-description="Sortable">Product<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M5 1 9 5H1zM5 13 1 9h8z"/></svg></button></th>
+                  <th scope="col" aria-sort="ascending"><button type="button" commandfor="sales-table" command="--sort" data-sort="location" aria-description="Sortable">Location<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M5 1 9 5H1zM5 13 1 9h8z"/></svg></button></th>
+                  <th scope="col" class="num"><button type="button" commandfor="sales-table" command="--sort" data-sort="quantity" aria-description="Sortable">Qty<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M5 1 9 5H1zM5 13 1 9h8z"/></svg></button></th>
+                  <th scope="col" class="num"><button type="button" commandfor="sales-table" command="--sort" data-sort="price" aria-description="Sortable">Unit price<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M5 1 9 5H1zM5 13 1 9h8z"/></svg></button></th>
+                  <th scope="col" class="num"><button type="button" commandfor="sales-table" command="--sort" data-sort="revenue" aria-description="Sortable">Revenue<svg aria-hidden="true" viewBox="0 0 10 14"><path d="M5 1 9 5H1zM5 13 1 9h8z"/></svg></button></th>
+                </tr></thead>
+                <tbody id="sales-body"></tbody>
+                <tfoot id="sales-foot"></tfoot>
+              </table>
+            </div>
+            <p id="sort-status" class="sr-only" role="status"></p>
+          </div>
+        </section>
+
+        <section class="tab-panel" role="tabpanel" id="panel-reports" aria-labelledby="tab-reports" data-panel="reports" hidden>
+          <div class="panel-inner">
+            <div class="panel-title"><h2>Revenue reports</h2><span class="pill">All locations · shop currency</span></div>
+            <div id="report-stats" class="stat-row"></div>
+            <figure class="chart card" id="revenue-chart" aria-labelledby="chart-title">
+              <figcaption class="chart-head">
+                <h3 id="chart-title">Revenue by location</h3>
+                <p>Stacked by product. Hover or focus a segment for details; exact figures are in the tables below.</p>
+              </figcaption>
+              <ul class="legend" id="chart-legend" aria-label="Products"></ul>
+              <div class="chart-plot" id="chart-plot"></div>
+              <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+            </figure>
+            <div id="reports-content" class="report-tables"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Array Atelier · sales operations</span>
+      <span>Changes save automatically on this device</span>
+    </div>
+  </footer>
+
+  <dialog class="app-dialog" id="app-dialog" closedby="any" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+    <form method="dialog" class="dialog-body" id="dialog-form">
+      <h1 id="dialog-title"></h1>
+      <p id="dialog-message"></p>
+      <div class="dialog-fields" id="dialog-fields"></div>
+      <div class="dialog-actions">
+        <button type="submit" class="button button-secondary" value="cancel" formnovalidate id="dialog-cancel">Cancel</button>
+        <button type="submit" class="button button-primary" value="confirm" id="dialog-confirm">Save</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
