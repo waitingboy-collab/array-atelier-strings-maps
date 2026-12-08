@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d13">
+  <title>Array Atelier — Strings & Maps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Array Atelier home"><span class="brand-mark">A<span>.</span></span><span>ARRAY <b>ATELIER</b></span></a>
+    <div class="topbar-meta"><span class="status-dot"></span> STRINGS & MAPS <span class="meta-divider">/</span> INTERACTIVE LAB</div>
+    <a class="tracker-link" href="sales-tracker.html">Sales Tracker <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>01 — 04</span> JAVASCRIPT EXERCISE COLLECTION</p>
+        <h1>Small inputs.<br><em>Beautifully</em> clear outputs.</h1>
+        <p class="hero-lede">A hands-on lab for strings, arrays and maps. Explore each exercise, play with real inputs, and see the logic come to life.</p>
+        <a class="hero-cta" href="#word-lab">Explore the lab <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art tilt-card" aria-label="Decorative data visualization">
+        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
+        <div class="art-label"><span>LIVE DATA</span><span class="pulse">●</span></div>
+        <div class="art-bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:88%"></i><i style="--h:70%"></i><i style="--h:100%"></i><i style="--h:56%"></i><i style="--h:78%"></i><i style="--h:42%"></i><i style="--h:66%"></i><i style="--h:91%"></i><i style="--h:50%"></i></div>
+        <div class="art-caption"><span>MAP / FREQUENCY</span><strong>01<span>.00</span></strong></div>
+        <div class="art-axis"><span>0</span><span>12</span><span>24</span><span>36</span><span>48</span></div>
+        <div class="art-coordinate">LAT 42.6977° <span>—</span> LNG 23.3219°</div>
+      </div>
+    </section>
+
+    <nav class="lab-nav" aria-label="Exercise navigation">
+      <a href="#word-lab"><span>01</span> Word Occurrences</a><a href="#product-lab"><span>02</span> Sort Products</a><a href="#array-lab"><span>03</span> Array Commands</a><a href="#contacts-lab"><span>04</span> Contact Book</a>
+    </nav>
+
+    <section class="exercise-section" id="word-lab">
+      <div class="section-heading"><div><p class="eyebrow">EXERCISE 01 <span>—</span> STRINGS + MAPS</p><h2>Word occurrences</h2></div><p>Count each word, rank the results, and read the rhythm of your text.</p></div>
+      <div class="panel word-panel tilt-card">
+        <div class="panel-main">
+          <label class="field-label" for="word-input">YOUR TEXT <span>WORDS ARE NORMALIZED TO LOWERCASE</span></label>
+          <textarea id="word-input" rows="5">Here is the first sentence. Here is another sentence. And finally, the third sentence.</textarea>
+          <div class="panel-actions"><button class="button button-primary" id="count-words">Analyze text <span aria-hidden="true">↗</span></button><span class="hint">Tip: paste a paragraph or write something new.</span></div>
+        </div>
+        <div class="word-results">
+          <div class="result-head"><span>FREQUENCY MAP</span><span id="word-total">0 WORDS</span></div>
+          <div id="word-output" class="word-output" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise-section" id="product-lab">
+      <div class="section-heading"><div><p class="eyebrow">EXERCISE 02 <span>—</span> SORT + FORMAT</p><h2>Sort products</h2></div><p>A familiar list, a useful sort, and an optional HTML numbered list.</p></div>
+      <div class="panel products-panel tilt-card">
+        <div class="product-input-area">
+          <label class="field-label" for="product-input">PRODUCT NAMES <span>SEPARATE WITH COMMAS OR NEW LINES</span></label>
+          <textarea id="product-input" rows="3">Potatoes, Tomatoes, Onions, Apples</textarea>
+          <div class="product-controls"><label class="toggle-label"><input id="html-format" type="checkbox"><span class="toggle"></span> Return HTML ordered list</label><button class="button button-primary" id="sort-products">Sort alphabetically <span aria-hidden="true">↗</span></button></div>
+        </div>
+        <div class="product-result"><div class="result-head"><span id="product-result-label">SORTED OUTPUT</span><button class="copy-button" id="copy-products" type="button">Copy</button></div><div id="product-output" class="product-output" aria-live="polite"></div></div>
+      </div>
+    </section>
+
+    <section class="exercise-section" id="array-lab">
+      <div class="section-heading"><div><p class="eyebrow">EXERCISE 03 <span>—</span> ARRAY MUTATIONS</p><h2>Array commands</h2></div><p>Run a sequence of instructions and watch the array change in place.</p></div>
+      <div class="panel commands-panel tilt-card">
+        <div class="commands-input">
+          <label class="field-label" for="commands-input">ARRAY + COMMANDS <span>ONE COMMAND PER LINE</span></label>
+          <textarea id="commands-input" rows="6">4 19 2 53 6 43
+Add 3
+Remove 2
+RemoveAt 1
+Insert 8 3</textarea>
+          <button class="button button-primary" id="run-commands">Run commands <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="command-result"><div class="result-head"><span>FINAL ARRAY</span><span class="live-tag">● READY</span></div><div id="array-output" class="array-output" aria-live="polite"><span>4</span><span>53</span><span>6</span><span>8</span><span>43</span><span>3</span></div>        <div id="command-log" class="command-log">4 operations applied</div></div>
+      </div>
+    </section>
+
+    <section class="exercise-section" id="contacts-lab">
+      <div class="section-heading"><div><p class="eyebrow">EXERCISE 04 <span>—</span> CONTACTS</p><h2>Contact book</h2></div><p>Keep a tidy directory, filter as you type, and edit contacts in a few clicks.</p></div>
+      <div class="panel contacts-panel tilt-card">
+        <div class="contacts-toolbar"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="contact-search" type="search" placeholder="Filter by name, phone, email…"></label><button class="button button-secondary" id="sort-contacts" type="button">Sort by name <span aria-hidden="true">↕</span></button></div>
+        <form id="contact-form" class="contact-form">
+          <input type="hidden" id="contact-id">
+          <label><span>NAME</span><input id="contact-name" required maxlength="80" placeholder="Full name"></label>
+          <label><span>PHONE</span><input id="contact-phone" maxlength="40" placeholder="+1 555 0100"></label>
+          <label><span>EMAIL</span><input id="contact-email" type="email" maxlength="120" placeholder="name@example.com"></label>
+          <label><span>NOTE</span><input id="contact-comments" maxlength="180" placeholder="A short note"></label>
+          <div class="contact-form-actions"><button class="button button-primary" id="contact-submit" type="submit">Add contact <span aria-hidden="true">+</span></button><button class="text-button hidden" id="cancel-contact-edit" type="button">Cancel edit</button></div>
+        </form>
+        <div class="contact-table-wrap"><table class="data-table contact-table"><thead><tr><th>CONTACT</th><th>PHONE</th><th>EMAIL</th><th>NOTE</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="contact-rows"></tbody></table><p id="contacts-empty" class="empty-state hidden">No contacts match your search.</p></div>
+        <div class="contacts-foot"><span id="contact-count">0 contacts</span><span>STORED IN THIS SESSION</span></div>
+      </div>
+    </section>
+
+    <footer class="footer"><a class="brand" href="#"><span class="brand-mark">A<span>.</span></span><span>ARRAY <b>ATELIER</b></span></a><span>BUILT FOR CURIOSITY <span class="footer-star">✳</span> 2025</span><a href="sales-tracker.html">Open Sales Tracker ↗</a></footer>
+  </main>
+</body>
+</html>
