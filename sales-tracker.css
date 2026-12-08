@@ -157,3 +157,5 @@
   .data-table { min-inline-size: 34rem; }
   .location-detail-head { flex-direction: column; align-items: start; }
 }
+
+.footer-actions { display: inline-flex; align-items: center; gap: .75rem; }
